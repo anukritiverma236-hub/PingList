@@ -18,7 +18,7 @@ import {
   Sparkles,
   LogOut,
   ChevronDown,
-  User,
+  KeyRound,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -29,7 +29,6 @@ function Dashboard() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem('pinglist-theme') || 'light'
   )
-
   const [tasks, setTasks] = useState([])
   const [filter, setFilter] = useState('All')
   const [showForm, setShowForm] = useState(false)
@@ -63,7 +62,7 @@ function Dashboard() {
     localStorage.setItem('pinglist-theme', theme)
   }, [theme])
 
-  // Live system clock
+  // Live clock
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date())
@@ -85,7 +84,14 @@ function Dashboard() {
     ? Math.round((completed / tasks.length) * 100)
     : 0
 
-  // Search and filter tasks
+  // Priority colours
+  const priorityStyle = {
+    High: 'bg-[#F8E6E0] text-[#A8432F]',
+    Medium: 'bg-[#F5ECD9] text-[#8F5A14]',
+    Low: 'bg-[#E7EEE3] text-[#4A6B4F]',
+  }
+
+  // Search and filter
   const filteredTasks = useMemo(() => {
     return tasks.filter(task => {
       const matchesFilter =
@@ -122,7 +128,7 @@ function Dashboard() {
     setShowForm(false)
   }
 
-  // Complete or uncomplete task
+  // Toggle task
   const toggleTask = (id) => {
     setTasks(previous =>
       previous.map(task =>
@@ -138,13 +144,6 @@ function Dashboard() {
     setTasks(previous => previous.filter(task => task.id !== id))
   }
 
-  // Priority colours
-  const priorityStyle = {
-    High: 'bg-[#F8E6E0] text-[#A8432F]',
-    Medium: 'bg-[#F5ECD9] text-[#8F5A14]',
-    Low: 'bg-[#E7EEE3] text-[#4A6B4F]',
-  }
-
   return (
     <div
       className="min-h-screen p-3 sm:p-5 lg:p-8"
@@ -155,16 +154,12 @@ function Dashboard() {
     >
       <div className="mx-auto max-w-[1440px]">
 
-        {/* Header */}
+        {/* HEADER */}
         <header className="flex items-center justify-between mb-8">
-
           <div className="flex items-center gap-3">
             <div
               className="w-11 h-11 rounded-2xl flex items-center justify-center"
-              style={{
-                background: 'var(--primary)',
-                color: '#fff',
-              }}
+              style={{ background: 'var(--primary)', color: '#fff' }}
             >
               <Leaf size={23} />
             </div>
@@ -176,7 +171,6 @@ function Dashboard() {
               >
                 pinglist<span style={{ color: 'var(--primary)' }}>.</span>
               </h1>
-
               <p className="text-xs" style={{ color: 'var(--muted)' }}>
                 A little more organised.
               </p>
@@ -184,8 +178,7 @@ function Dashboard() {
           </div>
 
           <div className="flex items-center gap-2">
-
-            {/* Theme toggle */}
+            {/* Theme */}
             <button
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
               className="w-10 h-10 rounded-full flex items-center justify-center border transition hover:scale-105"
@@ -245,9 +238,7 @@ function Dashboard() {
                     borderColor: 'var(--border)',
                   }}
                 >
-                  <div
-                    className="flex items-center gap-3 p-2 mb-2"
-                  >
+                  <div className="flex items-center gap-3 p-2 mb-2">
                     <div
                       className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center font-bold"
                       style={{
@@ -262,7 +253,6 @@ function Dashboard() {
                       <p className="font-semibold text-sm truncate">
                         {userName}
                       </p>
-
                       <p
                         className="text-xs truncate"
                         style={{ color: 'var(--muted)' }}
@@ -280,12 +270,22 @@ function Dashboard() {
                   <button
                     onClick={() => {
                       setShowProfile(false)
+                      navigate('/change-password')
+                    }}
+                    className="w-full flex items-center gap-3 rounded-xl p-3 text-sm font-semibold transition hover:opacity-80"
+                    style={{ color: 'var(--text)' }}
+                  >
+                    <KeyRound size={17} />
+                    Change password
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setShowProfile(false)
                       handleLogout()
                     }}
                     className="w-full flex items-center gap-3 rounded-xl p-3 text-sm font-semibold transition hover:opacity-80"
-                    style={{
-                      color: 'var(--terracotta)',
-                    }}
+                    style={{ color: 'var(--terracotta)' }}
                   >
                     <LogOut size={17} />
                     Log out
@@ -296,7 +296,7 @@ function Dashboard() {
           </div>
         </header>
 
-        {/* Welcome section */}
+        {/* WELCOME */}
         <section
           className="rounded-[28px] p-6 sm:p-9 mb-6 relative overflow-hidden"
           style={{ background: 'var(--sidebar)' }}
@@ -307,16 +307,13 @@ function Dashboard() {
           />
 
           <div className="relative z-10 max-w-2xl">
-
             <div
               className="flex flex-wrap items-center gap-2 text-sm mb-4"
               style={{ color: 'var(--muted)' }}
             >
               <CalendarDays size={15} />
               {date}
-
               <span className="mx-1">·</span>
-
               <Clock3 size={15} />
 
               <span className="font-semibold tabular-nums">
@@ -371,77 +368,53 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* Statistics */}
+        {/* STATISTICS */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-
-          <div
-            className="rounded-2xl p-5 border"
-            style={{
-              background: 'var(--surface)',
-              borderColor: 'var(--border)',
-            }}
-          >
-            <div className="flex justify-between items-center mb-5">
-              <span className="text-sm" style={{ color: 'var(--muted)' }}>
-                Total tasks
-              </span>
-              <ListTodo size={19} style={{ color: 'var(--primary)' }} />
+          {[
+            {
+              label: 'Total tasks',
+              value: tasks.length,
+              description: 'Tasks on your list',
+              icon: <ListTodo size={19} style={{ color: 'var(--primary)' }} />,
+            },
+            {
+              label: 'To complete',
+              value: pending,
+              description: 'Tasks still in progress',
+              icon: <Clock3 size={19} style={{ color: 'var(--ochre)' }} />,
+            },
+            {
+              label: 'Completed',
+              value: completed,
+              description: `${progress}% of your tasks completed`,
+              icon: <CheckCircle2 size={19} style={{ color: 'var(--primary)' }} />,
+            },
+          ].map(item => (
+            <div
+              key={item.label}
+              className="rounded-2xl p-5 border"
+              style={{
+                background: 'var(--surface)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <div className="flex justify-between items-center mb-5">
+                <span className="text-sm" style={{ color: 'var(--muted)' }}>
+                  {item.label}
+                </span>
+                {item.icon}
+              </div>
+              <div className="text-3xl font-bold">{item.value}</div>
+              <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>
+                {item.description}
+              </p>
             </div>
-
-            <div className="text-3xl font-bold">{tasks.length}</div>
-
-            <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>
-              Tasks on your list
-            </p>
-          </div>
-
-          <div
-            className="rounded-2xl p-5 border"
-            style={{
-              background: 'var(--surface)',
-              borderColor: 'var(--border)',
-            }}
-          >
-            <div className="flex justify-between items-center mb-5">
-              <span className="text-sm" style={{ color: 'var(--muted)' }}>
-                To complete
-              </span>
-              <Clock3 size={19} style={{ color: 'var(--ochre)' }} />
-            </div>
-
-            <div className="text-3xl font-bold">{pending}</div>
-
-            <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>
-              Tasks still in progress
-            </p>
-          </div>
-
-          <div
-            className="rounded-2xl p-5 border"
-            style={{
-              background: 'var(--surface)',
-              borderColor: 'var(--border)',
-            }}
-          >
-            <div className="flex justify-between items-center mb-5">
-              <span className="text-sm" style={{ color: 'var(--muted)' }}>
-                Completed
-              </span>
-              <CheckCircle2 size={19} style={{ color: 'var(--primary)' }} />
-            </div>
-
-            <div className="text-3xl font-bold">{completed}</div>
-
-            <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>
-              {progress}% of your tasks completed
-            </p>
-          </div>
+          ))}
         </section>
 
-        {/* Main content */}
+        {/* MAIN CONTENT */}
         <section className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5">
-
-          {/* Task list */}
+          {/* TASK LIST */}
           <div
             className="rounded-2xl p-5 sm:p-6 border"
             style={{
@@ -468,13 +441,11 @@ function Dashboard() {
 
             {/* Search and filters */}
             <div className="flex flex-col sm:flex-row gap-3 mb-5">
-
               <div
                 className="flex items-center gap-2 rounded-xl px-3 py-2.5 flex-1 border"
                 style={{ borderColor: 'var(--border)' }}
               >
                 <Search size={17} style={{ color: 'var(--muted)' }} />
-
                 <input
                   value={search}
                   onChange={event => setSearch(event.target.value)}
@@ -502,7 +473,7 @@ function Dashboard() {
               </div>
             </div>
 
-            {/* Task display */}
+            {/* TASK DISPLAY */}
             {filteredTasks.length === 0 ? (
               <div className="py-12 text-center">
                 <div
@@ -542,9 +513,11 @@ function Dashboard() {
                       onClick={() => toggleTask(task.id)}
                       aria-label="Toggle task completion"
                     >
-                      {task.completed
-                        ? <CheckCircle2 size={21} style={{ color: 'var(--primary)' }} />
-                        : <Circle size={21} style={{ color: 'var(--muted)' }} />}
+                      {task.completed ? (
+                        <CheckCircle2 size={21} style={{ color: 'var(--primary)' }} />
+                      ) : (
+                        <Circle size={21} style={{ color: 'var(--muted)' }} />
+                      )}
                     </button>
 
                     <span
@@ -557,7 +530,7 @@ function Dashboard() {
 
                     <span
                       className={`text-xs px-2.5 py-1 rounded-full ${
-                        priorityStyle[task.priority]
+                        priorityStyle[task.priority] || priorityStyle.Medium
                       }`}
                     >
                       {task.priority}
@@ -576,7 +549,7 @@ function Dashboard() {
             )}
           </div>
 
-          {/* Progress card */}
+          {/* PROGRESS CARD */}
           <aside
             className="rounded-2xl p-6 border h-fit"
             style={{
@@ -629,7 +602,6 @@ function Dashboard() {
                 <span style={{ color: 'var(--muted)' }}>Completed</span>
                 <strong>{completed}</strong>
               </div>
-
               <div className="flex justify-between text-sm">
                 <span style={{ color: 'var(--muted)' }}>Remaining</span>
                 <strong>{pending}</strong>
@@ -638,7 +610,7 @@ function Dashboard() {
           </aside>
         </section>
 
-        {/* Footer */}
+        {/* FOOTER */}
         <footer
           className="flex justify-center items-center gap-2 py-8 text-xs"
           style={{ color: 'var(--muted)' }}
@@ -648,7 +620,7 @@ function Dashboard() {
         </footer>
       </div>
 
-      {/* Add task modal */}
+      {/* ADD TASK MODAL */}
       {showForm && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -687,7 +659,6 @@ function Dashboard() {
             <label className="block text-sm font-semibold mb-2">
               Task name
             </label>
-
             <input
               autoFocus
               required
@@ -701,7 +672,6 @@ function Dashboard() {
             <label className="block text-sm font-semibold mb-2">
               Priority
             </label>
-
             <select
               value={priority}
               onChange={event => setPriority(event.target.value)}

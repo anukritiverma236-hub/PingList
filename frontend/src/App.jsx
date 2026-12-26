@@ -5,9 +5,10 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
+import ChangePassword from './pages/ChangePassword'
 import { useAuth } from './context/AuthContext'
 
-// Prevent logged-out users from accessing the dashboard
+// Prevent logged-out users from accessing protected pages
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth()
 
@@ -16,7 +17,7 @@ function ProtectedRoute({ children }) {
     : <Navigate to="/login" replace />
 }
 
-// Prevent logged-in users from visiting login/register
+// Prevent logged-in users from visiting login/register/recovery pages
 function PublicRoute({ children }) {
   const { isAuthenticated } = useAuth()
 
@@ -73,6 +74,15 @@ function App() {
           <PublicRoute>
             <ResetPassword />
           </PublicRoute>
+        }
+      />
+
+      <Route
+        path="/change-password"
+        element={
+          <ProtectedRoute>
+            <ChangePassword />
+          </ProtectedRoute>
         }
       />
 
