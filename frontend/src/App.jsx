@@ -1,13 +1,17 @@
 
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Dashboard from './pages/Dashboard'
+import Notes from './pages/Notes'
+import Checklist from './pages/Checklist'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import ChangePassword from './pages/ChangePassword'
 import { useAuth } from './context/AuthContext'
-
+import Routines from './pages/Routines'
+import HabitTracker from './pages/HabitTracker'
+import FocusMode from './pages/FocusMode'
 // Prevent logged-out users from accessing protected pages
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth()
@@ -95,6 +99,47 @@ function App() {
         }
       />
 
+      <Route
+        path="/notes"
+        element={
+          <ProtectedRoute>
+            <Notes />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/checklist"
+        element={
+          <ProtectedRoute>
+            <Checklist />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/routines"
+        element={
+          <ProtectedRoute>
+            <Routines />
+          </ProtectedRoute>
+        }
+    />
+    <Route
+  path="/habits"
+  element={
+    <ProtectedRoute>
+      <HabitTracker />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/focus"
+  element={
+    <ProtectedRoute>
+      <FocusMode />
+    </ProtectedRoute>
+  }
+/>
       <Route
         path="*"
         element={

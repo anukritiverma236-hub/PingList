@@ -7,6 +7,11 @@ const connectDB = require('./config/db')
 const authRoutes = require('./routes/authRoutes')
 const userRoutes = require('./routes/userRoutes')
 const taskRoutes = require('./routes/taskRoutes')
+const noteRoutes = require('./routes/noteRoutes')
+const checklistRoutes = require('./routes/checklistRoutes')
+const routineRoutes = require('./routes/routineRoutes')
+const habitRoutes = require('./routes/habitRoutes')
+const focusRoutes = require('./routes/focusRoutes')
 
 const app = express()
 
@@ -19,24 +24,28 @@ app.get('/', (req, res) => {
   res.send('Welcome to PingList API!')
 })
 
-// Authentication routes
+// API routes
 app.use('/api/auth', authRoutes)
-
-// User account routes
 app.use('/api/users', userRoutes)
-
-// Task routes
 app.use('/api/tasks', taskRoutes)
-
-// Start server after database connects
+app.use('/api/notes', noteRoutes)
+app.use('/api/checklist', checklistRoutes)
+app.use('/api/routines', routineRoutes)
+app.use('/api/habits', habitRoutes)
+// Start server
 const PORT = process.env.PORT || 5000
 
 const startServer = async () => {
-  await connectDB()
+  try {
+    await connectDB()
 
-  app.listen(PORT, () => {
-    console.log(`PingList server is running on port ${PORT}`)
-  })
+    app.listen(PORT, () => {
+      console.log(`PingList server is running on port ${PORT}`)
+    })
+  } catch (error) {
+    console.error('Failed to start PingList server:', error.message)
+    process.exit(1)
+  }
 }
 
 startServer()

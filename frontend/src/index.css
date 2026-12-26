@@ -1,38 +1,67 @@
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 
+/* LIGHT THEME */
 :root {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
 
-  --background: #FAF7F0;
-  --surface: #FFFDF8;
-  --sidebar: #EFE9DD;
-  --sage: #A3B899;
-  --primary: #4A6B4F;
-  --text: #2F2E2A;
-  --muted: #6B665C;
-  --border: #E9E3D8;
-  --ochre: #8F5A14;
+  --background: #F5EFE5;
+  --surface: #FFFCF7;
+  --sidebar: #EAE4D9;
+
+  --sage: #B7CCDB;
+  --primary: #526F87;
+  --primary-hover: #405D75;
+
+  --text: #49352C;
+  --muted: #806F64;
+  --border: #E5DCD0;
+
+  --blue-light: #E2ECF3;
+  --blue-medium: #B7CCDB;
+  --blue-dark: #526F87;
+
+  --chocolate: #49352C;
+  --caramel: #A77B5B;
+
+  --ochre: #A87836;
   --terracotta: #A8432F;
 }
 
+/* DARK THEME */
 [data-theme="dark"] {
-  --background: #19231D;
-  --surface: #243129;
-  --sidebar: #202C24;
-  --sage: #91AC8B;
-  --primary: #A3B899;
-  --text: #F4F0E7;
-  --muted: #B5B2A6;
-  --border: #39483D;
-  --ochre: #E4B86A;
+  --background: #202B36;
+  --surface: #293744;
+  --sidebar: #25323F;
+
+  --sage: #A9C3D5;
+  --primary: #B7CCDB;
+  --primary-hover: #D0E0EA;
+
+  --text: #F5EFE5;
+  --muted: #C1B8AE;
+  --border: #40515E;
+
+  --blue-light: #354958;
+  --blue-medium: #7899B1;
+  --blue-dark: #B7CCDB;
+
+  --chocolate: #E9D8C8;
+  --caramel: #C49A78;
+
+  --ochre: #E4BD80;
   --terracotta: #E18B78;
 }
 
+/* GLOBAL RESET */
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -41,19 +70,49 @@ body {
   min-height: 100vh;
   background: var(--background);
   color: var(--text);
+  font-family: 'Inter', sans-serif;
   transition: background 0.3s ease, color 0.3s ease;
 }
 
-button {
+/* TYPOGRAPHY */
+h1, h2, h3, h4 {
+  font-family: 'Playfair Display', serif;
+}
+
+.logo-font {
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+button, input, textarea, select {
   font: inherit;
+}
+
+button {
   cursor: pointer;
 }
 
-h1, h2, h3, h4 {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+/* SELECTION */
+::selection {
+  background: #B7CCDB;
+  color: #49352C;
 }
 
-::selection {
-  background: var(--sage);
-  color: #2F2E2A;
+/* SCROLLBAR */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--blue-medium);
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--blue-dark);
 }
