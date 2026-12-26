@@ -652,7 +652,7 @@ export default function LandingPage({ isAuthenticated }) {
 
               <div className="mt-9">
                 <p className="font-serif text-2xl italic text-[#526F87]">
-                  With love,
+                  Warmly,
                 </p>
                 <p className="mt-1 text-sm font-semibold text-[#49352C]">
                   Anukriti Verma
