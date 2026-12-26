@@ -21,6 +21,7 @@ import {
   KeyRound,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import api from '../api/axios'
 
 function Dashboard() {
   const navigate = useNavigate()
@@ -37,6 +38,9 @@ function Dashboard() {
   const [search, setSearch] = useState('')
   const [currentTime, setCurrentTime] = useState(new Date())
   const [showProfile, setShowProfile] = useState(false)
+  const [loadingTasks, setLoadingTasks] = useState(true)
+  const [savingTask, setSavingTask] = useState(false)
+  const [taskError, setTaskError] = useState('')
 
   // User details
   const userName = user?.name || 'there'
@@ -55,6 +59,30 @@ function Dashboard() {
     logout()
     navigate('/login')
   }
+
+  // Load tasks from MongoDB
+  useEffect(() => {
+    const fetchTasks = async () => {
+      try {
+        setLoadingTasks(true)
+        setTaskError('')
+
+        const response = await api.get('/tasks')
+        setTasks(response.data)
+      } catch (error) {
+        console.error('Unable to load tasks:', error)
+
+        setTaskError(
+          error.response?.data?.message ||
+          'Unable to load your tasks. Please refresh the page.'
+        )
+      } finally {
+        setLoadingTasks(false)
+      }
+    }
+
+    fetchTasks()
+  }, [])
 
   // Theme preference
   useEffect(() => {
@@ -107,41 +135,84 @@ function Dashboard() {
     })
   }, [tasks, filter, search])
 
-  // Add task
-  const addTask = (event) => {
+  // Add task to MongoDB
+  const addTask = async (event) => {
     event.preventDefault()
 
     if (!taskTitle.trim()) return
 
-    setTasks(previous => [
-      {
-        id: Date.now(),
+    try {
+      setSavingTask(true)
+      setTaskError('')
+
+      const response = await api.post('/tasks', {
         title: taskTitle.trim(),
         priority,
-        completed: false,
-      },
-      ...previous,
-    ])
+      })
 
-    setTaskTitle('')
-    setPriority('Medium')
-    setShowForm(false)
-  }
+      setTasks(previous => [response.data, ...previous])
 
-  // Toggle task
-  const toggleTask = (id) => {
-    setTasks(previous =>
-      previous.map(task =>
-        task.id === id
-          ? { ...task, completed: !task.completed }
-          : task
+      setTaskTitle('')
+      setPriority('Medium')
+      setShowForm(false)
+    } catch (error) {
+      console.error('Unable to create task:', error)
+
+      setTaskError(
+        error.response?.data?.message ||
+        'Unable to create task. Please try again.'
       )
-    )
+    } finally {
+      setSavingTask(false)
+    }
   }
 
-  // Delete task
-  const deleteTask = (id) => {
-    setTasks(previous => previous.filter(task => task.id !== id))
+  // Toggle task completion in MongoDB
+  const toggleTask = async (id) => {
+    try {
+      setTaskError('')
+
+      const task = tasks.find(item => item._id === id)
+
+      if (!task) return
+
+      const response = await api.put(`/tasks/${id}`, {
+        completed: !task.completed,
+      })
+
+      setTasks(previous =>
+        previous.map(item =>
+          item._id === id ? response.data : item
+        )
+      )
+    } catch (error) {
+      console.error('Unable to update task:', error)
+
+      setTaskError(
+        error.response?.data?.message ||
+        'Unable to update task. Please try again.'
+      )
+    }
+  }
+
+  // Delete task from MongoDB
+  const deleteTask = async (id) => {
+    try {
+      setTaskError('')
+
+      await api.delete(`/tasks/${id}`)
+
+      setTasks(previous =>
+        previous.filter(task => task._id !== id)
+      )
+    } catch (error) {
+      console.error('Unable to delete task:', error)
+
+      setTaskError(
+        error.response?.data?.message ||
+        'Unable to delete task. Please try again.'
+      )
+    }
   }
 
   return (
@@ -348,7 +419,10 @@ function Dashboard() {
             </p>
 
             <button
-              onClick={() => setShowForm(true)}
+              onClick={() => {
+                setTaskError('')
+                setShowForm(true)
+              }}
               className="mt-6 px-5 py-3 rounded-xl text-sm font-semibold flex items-center gap-2 transition hover:opacity-90"
               style={{
                 background: 'var(--primary)',
@@ -431,7 +505,10 @@ function Dashboard() {
               </div>
 
               <button
-                onClick={() => setShowForm(true)}
+                onClick={() => {
+                  setTaskError('')
+                  setShowForm(true)
+                }}
                 className="flex items-center gap-1 text-sm font-semibold"
                 style={{ color: 'var(--primary)' }}
               >
@@ -473,8 +550,27 @@ function Dashboard() {
               </div>
             </div>
 
+            {/* TASK ERROR */}
+            {taskError && (
+              <div
+                className="mb-4 rounded-xl p-3 text-sm"
+                style={{
+                  background: 'var(--sidebar)',
+                  color: 'var(--terracotta)',
+                }}
+              >
+                {taskError}
+              </div>
+            )}
+
             {/* TASK DISPLAY */}
-            {filteredTasks.length === 0 ? (
+            {loadingTasks ? (
+              <div className="py-12 text-center">
+                <p className="text-sm" style={{ color: 'var(--muted)' }}>
+                  Loading your tasks...
+                </p>
+              </div>
+            ) : filteredTasks.length === 0 ? (
               <div className="py-12 text-center">
                 <div
                   className="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
@@ -505,12 +601,12 @@ function Dashboard() {
               <div className="space-y-3">
                 {filteredTasks.map(task => (
                   <div
-                    key={task.id}
+                    key={task._id}
                     className="flex items-center gap-3 p-4 rounded-xl border"
                     style={{ borderColor: 'var(--border)' }}
                   >
                     <button
-                      onClick={() => toggleTask(task.id)}
+                      onClick={() => toggleTask(task._id)}
                       aria-label="Toggle task completion"
                     >
                       {task.completed ? (
@@ -537,7 +633,7 @@ function Dashboard() {
                     </span>
 
                     <button
-                      onClick={() => deleteTask(task.id)}
+                      onClick={() => deleteTask(task._id)}
                       className="opacity-60 hover:opacity-100"
                       aria-label="Delete task"
                     >
@@ -688,13 +784,14 @@ function Dashboard() {
 
             <button
               type="submit"
-              className="w-full rounded-xl p-3 font-semibold text-sm"
+              disabled={savingTask}
+              className="w-full rounded-xl p-3 font-semibold text-sm disabled:opacity-60"
               style={{
                 background: 'var(--primary)',
                 color: '#fff',
               }}
             >
-              Create task
+              {savingTask ? 'Saving task...' : 'Create task'}
             </button>
           </form>
         </div>
