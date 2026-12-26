@@ -1,5 +1,6 @@
 
 import { Routes, Route, Navigate } from 'react-router-dom'
+
 import Dashboard from './pages/Dashboard'
 import Notes from './pages/Notes'
 import Checklist from './pages/Checklist'
@@ -8,12 +9,15 @@ import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import ChangePassword from './pages/ChangePassword'
-import { useAuth } from './context/AuthContext'
 import Routines from './pages/Routines'
 import HabitTracker from './pages/HabitTracker'
 import FocusMode from './pages/FocusMode'
 import ProductivityInsights from './pages/ProductivityInsights'
 import DailyJournal from './pages/DailyJournal'
+
+import { useAuth } from './context/AuthContext'
+import WorkspaceLayout from './components/WorkspaceLayout'
+
 // Prevent logged-out users from accessing protected pages
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth()
@@ -30,6 +34,17 @@ function PublicRoute({ children }) {
   return isAuthenticated
     ? <Navigate to="/dashboard" replace />
     : children
+}
+
+// Shared sidebar layout for all workspace pages
+function WorkspaceRoute({ children }) {
+  return (
+    <ProtectedRoute>
+      <WorkspaceLayout>
+        {children}
+      </WorkspaceLayout>
+    </ProtectedRoute>
+  )
 }
 
 function App() {
@@ -95,69 +110,75 @@ function App() {
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute>
+          <WorkspaceRoute>
             <Dashboard />
-          </ProtectedRoute>
+          </WorkspaceRoute>
         }
       />
 
       <Route
         path="/notes"
         element={
-          <ProtectedRoute>
+          <WorkspaceRoute>
             <Notes />
-          </ProtectedRoute>
+          </WorkspaceRoute>
         }
       />
 
       <Route
         path="/checklist"
         element={
-          <ProtectedRoute>
+          <WorkspaceRoute>
             <Checklist />
-          </ProtectedRoute>
+          </WorkspaceRoute>
         }
       />
+
       <Route
         path="/routines"
         element={
-          <ProtectedRoute>
+          <WorkspaceRoute>
             <Routines />
-          </ProtectedRoute>
+          </WorkspaceRoute>
         }
-    />
-    <Route
-  path="/habits"
-  element={
-    <ProtectedRoute>
-      <HabitTracker />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/focus"
-  element={
-    <ProtectedRoute>
-      <FocusMode />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/insights"
-  element={
-    <ProtectedRoute>
-      <ProductivityInsights />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/journal"
-  element={
-    <ProtectedRoute>
-      <DailyJournal />
-    </ProtectedRoute>
-  }
-/>
+      />
+
+      <Route
+        path="/habits"
+        element={
+          <WorkspaceRoute>
+            <HabitTracker />
+          </WorkspaceRoute>
+        }
+      />
+
+      <Route
+        path="/focus"
+        element={
+          <WorkspaceRoute>
+            <FocusMode />
+          </WorkspaceRoute>
+        }
+      />
+
+      <Route
+        path="/insights"
+        element={
+          <WorkspaceRoute>
+            <ProductivityInsights />
+          </WorkspaceRoute>
+        }
+      />
+
+      <Route
+        path="/journal"
+        element={
+          <WorkspaceRoute>
+            <DailyJournal />
+          </WorkspaceRoute>
+        }
+      />
+
       <Route
         path="*"
         element={
