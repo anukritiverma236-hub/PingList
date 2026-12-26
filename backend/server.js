@@ -1,30 +1,34 @@
 
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
+const express = require('express')
+const cors = require('cors')
+require('dotenv').config()
 
-const connectDB = require("./config/db");
+const connectDB = require('./config/db')
+const authRoutes = require('./routes/authRoutes')
 
-const app = express();
+const app = express()
 
 // Middleware
-app.use(cors());
-app.use(express.json());
+app.use(cors())
+app.use(express.json())
 
 // Test route
-app.get("/", (req, res) => {
-  res.send("Welcome to PingList API!");
-});
+app.get('/', (req, res) => {
+  res.send('Welcome to PingList API!')
+})
+
+// Authentication routes
+app.use('/api/auth', authRoutes)
 
 // Start server after database connects
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5000
 
 const startServer = async () => {
-  await connectDB();
+  await connectDB()
 
   app.listen(PORT, () => {
-    console.log(`PingList server is running on port ${PORT}`);
-  });
-};
+    console.log(`PingList server is running on port ${PORT}`)
+  })
+}
 
-startServer();
+startServer()
