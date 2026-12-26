@@ -12,7 +12,8 @@ const checklistRoutes = require('./routes/checklistRoutes')
 const routineRoutes = require('./routes/routineRoutes')
 const habitRoutes = require('./routes/habitRoutes')
 const focusRoutes = require('./routes/focusRoutes')
-
+const insightsRoutes = require('./routes/insightsRoutes')
+const journalRoutes = require('./routes/journalRoutes')
 const app = express()
 
 // Middleware
@@ -32,6 +33,9 @@ app.use('/api/notes', noteRoutes)
 app.use('/api/checklist', checklistRoutes)
 app.use('/api/routines', routineRoutes)
 app.use('/api/habits', habitRoutes)
+app.use('/api/focus', focusRoutes)
+app.use('/api/insights', insightsRoutes)
+app.use('/api/journal', journalRoutes)
 // Start server
 const PORT = process.env.PORT || 5000
 

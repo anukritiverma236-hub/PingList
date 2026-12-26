@@ -12,6 +12,8 @@ import { useAuth } from './context/AuthContext'
 import Routines from './pages/Routines'
 import HabitTracker from './pages/HabitTracker'
 import FocusMode from './pages/FocusMode'
+import ProductivityInsights from './pages/ProductivityInsights'
+import DailyJournal from './pages/DailyJournal'
 // Prevent logged-out users from accessing protected pages
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth()
@@ -137,6 +139,22 @@ function App() {
   element={
     <ProtectedRoute>
       <FocusMode />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/insights"
+  element={
+    <ProtectedRoute>
+      <ProductivityInsights />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/journal"
+  element={
+    <ProtectedRoute>
+      <DailyJournal />
     </ProtectedRoute>
   }
 />

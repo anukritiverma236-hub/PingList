@@ -7,7 +7,7 @@ import {
   LogOut, ChevronDown, KeyRound, Pencil, Tag, Trash2,
   SlidersHorizontal, AlertCircle, RotateCcw, ArrowDownUp,
   ChevronLeft, ChevronRight, Home, Calendar, GripVertical,
-  StickyNote, ListChecks, Repeat, Target, Brain,
+  StickyNote, ListChecks, Repeat, Target, Brain, BarChart3, BookHeart,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
@@ -684,6 +684,7 @@ function Dashboard() {
   <Target size={18} />
   <span>Habit Tracker</span>
 </button>
+
 <button
   onClick={() => navigate('/focus')}
   className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition"
@@ -699,6 +700,38 @@ function Dashboard() {
   <Brain size={18} />
   <span>Focus Mode</span>
 </button>
+
+<button
+  onClick={() => navigate('/insights')}
+  className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition"
+  style={{
+    color: window.location.pathname === '/insights'
+      ? 'var(--primary)'
+      : 'var(--muted)',
+    background: window.location.pathname === '/insights'
+      ? 'var(--blue-light)'
+      : 'transparent',
+  }}
+>
+  <BarChart3 size={18} />
+  <span>Productivity Insights</span>
+</button>
+<button
+  onClick={() => navigate('/journal')}
+  className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition"
+  style={{
+    color: window.location.pathname === '/journal'
+      ? 'var(--primary)'
+      : 'var(--muted)',
+    background: window.location.pathname === '/journal'
+      ? 'var(--blue-light)'
+      : 'transparent',
+  }}
+>
+  <BookHeart size={18} />
+  <span>Daily Journal</span>
+</button>
+
             <div className="border-t my-5" style={{ borderColor: 'var(--border)' }} />
 
             <div className="rounded-xl p-3" style={{ background: 'var(--sidebar)' }}>
