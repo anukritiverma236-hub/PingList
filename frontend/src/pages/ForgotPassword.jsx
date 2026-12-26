@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import axios from 'axios'
 import { ArrowLeft, Mail, CheckCircle2 } from 'lucide-react'
 
-const API_URL = 'http://localhost:5000/api/auth'
+const API_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/auth`
 
 function ForgotPassword() {
   const [email, setEmail] = useState('')

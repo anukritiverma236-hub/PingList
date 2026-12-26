@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import { LockKeyhole, Eye, EyeOff, CheckCircle2 } from 'lucide-react'
 
-const API_URL = 'http://localhost:5000/api/auth'
+const API_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/auth`
 
 function ResetPassword() {
   const { token } = useParams()
