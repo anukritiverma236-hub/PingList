@@ -19,9 +19,21 @@ import {
   LogOut,
   ChevronDown,
   KeyRound,
+  Pencil,
+  Tag,
+  Trash2,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
+
+const categories = [
+  'Personal',
+  'Study',
+  'Work',
+  'Health',
+  'Finance',
+  'Other',
+]
 
 function Dashboard() {
   const navigate = useNavigate()
@@ -30,19 +42,28 @@ function Dashboard() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem('pinglist-theme') || 'light'
   )
+
   const [tasks, setTasks] = useState([])
   const [filter, setFilter] = useState('All')
+
   const [showForm, setShowForm] = useState(false)
+  const [editingTask, setEditingTask] = useState(null)
+
   const [taskTitle, setTaskTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [category, setCategory] = useState('Personal')
+  const [customCategory, setCustomCategory] = useState('')
   const [priority, setPriority] = useState('Medium')
+  const [dueDate, setDueDate] = useState('')
+
   const [search, setSearch] = useState('')
   const [currentTime, setCurrentTime] = useState(new Date())
   const [showProfile, setShowProfile] = useState(false)
+
   const [loadingTasks, setLoadingTasks] = useState(true)
   const [savingTask, setSavingTask] = useState(false)
   const [taskError, setTaskError] = useState('')
 
-  // User details
   const userName = user?.name || 'there'
   const firstName = userName.split(' ')[0]
 
@@ -54,7 +75,6 @@ function Dashboard() {
     .map(part => part[0].toUpperCase())
     .join('')
 
-  // Logout
   const handleLogout = () => {
     logout()
     navigate('/login')
@@ -112,11 +132,33 @@ function Dashboard() {
     ? Math.round((completed / tasks.length) * 100)
     : 0
 
-  // Priority colours
   const priorityStyle = {
     High: 'bg-[#F8E6E0] text-[#A8432F]',
     Medium: 'bg-[#F5ECD9] text-[#8F5A14]',
     Low: 'bg-[#E7EEE3] text-[#4A6B4F]',
+  }
+
+  // Format dates for display
+  const formatDueDate = (value) => {
+    if (!value) return ''
+
+    return new Date(value).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
+  }
+
+  const isOverdue = (value, isCompleted) => {
+    if (!value || isCompleted) return false
+
+    const deadline = new Date(value)
+    deadline.setHours(0, 0, 0, 0)
+
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    return deadline < today
   }
 
   // Search and filter
@@ -127,47 +169,125 @@ function Dashboard() {
         (filter === 'Completed' && task.completed) ||
         (filter === 'Pending' && !task.completed)
 
-      const matchesSearch = task.title
-        .toLowerCase()
-        .includes(search.toLowerCase())
+      const searchText = search.toLowerCase()
+
+      const matchesSearch =
+        task.title.toLowerCase().includes(searchText) ||
+        (task.description || '').toLowerCase().includes(searchText) ||
+        (task.category || '').toLowerCase().includes(searchText)
 
       return matchesFilter && matchesSearch
     })
   }, [tasks, filter, search])
 
-  // Add task to MongoDB
-  const addTask = async (event) => {
+  // Reset task form
+  const resetForm = () => {
+    setTaskTitle('')
+    setDescription('')
+    setCategory('Personal')
+    setCustomCategory('')
+    setPriority('Medium')
+    setDueDate('')
+    setEditingTask(null)
+    setShowForm(false)
+  }
+
+  // Open new task form
+  const openNewTask = () => {
+    resetForm()
+    setTaskError('')
+    setShowForm(true)
+  }
+
+  // Open edit task form
+  const openEditTask = (task) => {
+    setEditingTask(task)
+    setTaskTitle(task.title || '')
+    setDescription(task.description || '')
+
+    const existingCategory = task.category || 'Personal'
+
+    if (categories.includes(existingCategory)) {
+      setCategory(existingCategory)
+      setCustomCategory('')
+    } else {
+      setCategory('Custom')
+      setCustomCategory(existingCategory)
+    }
+
+    setPriority(task.priority || 'Medium')
+
+    setDueDate(
+      task.dueDate
+        ? new Date(task.dueDate).toISOString().slice(0, 10)
+        : ''
+    )
+
+    setTaskError('')
+    setShowForm(true)
+  }
+
+  // Create or update task in MongoDB
+  const saveTask = async (event) => {
     event.preventDefault()
 
     if (!taskTitle.trim()) return
+
+    const finalCategory =
+      category === 'Custom'
+        ? customCategory.trim()
+        : category
+
+    if (!finalCategory) {
+      setTaskError('Please enter a category.')
+      return
+    }
+
+    const taskData = {
+      title: taskTitle.trim(),
+      description: description.trim(),
+      category: finalCategory,
+      priority,
+      dueDate: dueDate || null,
+    }
 
     try {
       setSavingTask(true)
       setTaskError('')
 
-      const response = await api.post('/tasks', {
-        title: taskTitle.trim(),
-        priority,
-      })
+      if (editingTask) {
+        const response = await api.put(
+          `/tasks/${editingTask._id}`,
+          taskData
+        )
 
-      setTasks(previous => [response.data, ...previous])
+        setTasks(previous =>
+          previous.map(task =>
+            task._id === editingTask._id
+              ? response.data
+              : task
+          )
+        )
+      } else {
+        const response = await api.post('/tasks', taskData)
 
-      setTaskTitle('')
-      setPriority('Medium')
-      setShowForm(false)
+        setTasks(previous => [response.data, ...previous])
+      }
+
+      resetForm()
     } catch (error) {
-      console.error('Unable to create task:', error)
+      console.error('Unable to save task:', error)
 
       setTaskError(
         error.response?.data?.message ||
-        'Unable to create task. Please try again.'
+        'Unable to save task. Please try again.'
       )
     } finally {
       setSavingTask(false)
     }
   }
 
-  // Toggle task completion in MongoDB
+  // Toggle task completion
   const toggleTask = async (id) => {
     try {
       setTaskError('')
@@ -195,8 +315,14 @@ function Dashboard() {
     }
   }
 
-  // Delete task from MongoDB
+  // Delete task
   const deleteTask = async (id) => {
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this task?'
+    )
+
+    if (!confirmed) return
+
     try {
       setTaskError('')
 
@@ -236,10 +362,7 @@ function Dashboard() {
             </div>
 
             <div>
-              <h1
-                className="text-xl font-extrabold tracking-tight"
-                style={{ fontFamily: 'Plus Jakarta Sans' }}
-              >
+              <h1 className="text-xl font-extrabold tracking-tight">
                 pinglist<span style={{ color: 'var(--primary)' }}>.</span>
               </h1>
               <p className="text-xs" style={{ color: 'var(--muted)' }}>
@@ -249,7 +372,6 @@ function Dashboard() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Theme */}
             <button
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
               className="w-10 h-10 rounded-full flex items-center justify-center border transition hover:scale-105"
@@ -262,7 +384,6 @@ function Dashboard() {
               {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </button>
 
-            {/* Notifications */}
             <button
               className="w-10 h-10 rounded-full flex items-center justify-center border"
               style={{
@@ -274,13 +395,12 @@ function Dashboard() {
               <Bell size={18} />
             </button>
 
-            {/* Profile dropdown */}
+            {/* PROFILE */}
             <div className="relative">
               <button
                 onClick={() => setShowProfile(!showProfile)}
-                className="flex items-center gap-2 rounded-full p-1 transition hover:opacity-80"
+                className="flex items-center gap-2 rounded-full p-1"
                 aria-label="Open profile menu"
-                aria-expanded={showProfile}
               >
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm"
@@ -294,10 +414,10 @@ function Dashboard() {
 
                 <ChevronDown
                   size={15}
-                  style={{ color: 'var(--muted)' }}
                   className={`hidden sm:block transition-transform ${
                     showProfile ? 'rotate-180' : ''
                   }`}
+                  style={{ color: 'var(--muted)' }}
                 />
               </button>
 
@@ -343,8 +463,7 @@ function Dashboard() {
                       setShowProfile(false)
                       navigate('/change-password')
                     }}
-                    className="w-full flex items-center gap-3 rounded-xl p-3 text-sm font-semibold transition hover:opacity-80"
-                    style={{ color: 'var(--text)' }}
+                    className="w-full flex items-center gap-3 rounded-xl p-3 text-sm font-semibold"
                   >
                     <KeyRound size={17} />
                     Change password
@@ -355,7 +474,7 @@ function Dashboard() {
                       setShowProfile(false)
                       handleLogout()
                     }}
-                    className="w-full flex items-center gap-3 rounded-xl p-3 text-sm font-semibold transition hover:opacity-80"
+                    className="w-full flex items-center gap-3 rounded-xl p-3 text-sm font-semibold"
                     style={{ color: 'var(--terracotta)' }}
                   >
                     <LogOut size={17} />
@@ -403,10 +522,7 @@ function Dashboard() {
               GOOD TO SEE YOU, {firstName.toUpperCase()}!
             </p>
 
-            <h2
-              className="text-3xl sm:text-4xl font-bold tracking-tight mb-3"
-              style={{ fontFamily: 'Plus Jakarta Sans' }}
-            >
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3">
               Make today <span style={{ color: 'var(--primary)' }}>count.</span>
             </h2>
 
@@ -419,10 +535,7 @@ function Dashboard() {
             </p>
 
             <button
-              onClick={() => {
-                setTaskError('')
-                setShowForm(true)
-              }}
+              onClick={openNewTask}
               className="mt-6 px-5 py-3 rounded-xl text-sm font-semibold flex items-center gap-2 transition hover:opacity-90"
               style={{
                 background: 'var(--primary)',
@@ -478,7 +591,9 @@ function Dashboard() {
                 </span>
                 {item.icon}
               </div>
+
               <div className="text-3xl font-bold">{item.value}</div>
+
               <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>
                 {item.description}
               </p>
@@ -488,6 +603,7 @@ function Dashboard() {
 
         {/* MAIN CONTENT */}
         <section className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5">
+
           {/* TASK LIST */}
           <div
             className="rounded-2xl p-5 sm:p-6 border"
@@ -505,10 +621,7 @@ function Dashboard() {
               </div>
 
               <button
-                onClick={() => {
-                  setTaskError('')
-                  setShowForm(true)
-                }}
+                onClick={openNewTask}
                 className="flex items-center gap-1 text-sm font-semibold"
                 style={{ color: 'var(--primary)' }}
               >
@@ -516,17 +629,18 @@ function Dashboard() {
               </button>
             </div>
 
-            {/* Search and filters */}
+            {/* SEARCH AND FILTERS */}
             <div className="flex flex-col sm:flex-row gap-3 mb-5">
               <div
                 className="flex items-center gap-2 rounded-xl px-3 py-2.5 flex-1 border"
                 style={{ borderColor: 'var(--border)' }}
               >
                 <Search size={17} style={{ color: 'var(--muted)' }} />
+
                 <input
                   value={search}
                   onChange={event => setSearch(event.target.value)}
-                  placeholder="Search your tasks..."
+                  placeholder="Search tasks, descriptions, categories..."
                   className="bg-transparent outline-none text-sm w-full"
                 />
               </div>
@@ -550,7 +664,7 @@ function Dashboard() {
               </div>
             </div>
 
-            {/* TASK ERROR */}
+            {/* ERRORS */}
             {taskError && (
               <div
                 className="mb-4 rounded-xl p-3 text-sm"
@@ -589,7 +703,7 @@ function Dashboard() {
 
                 {!search && filter === 'All' && (
                   <button
-                    onClick={() => setShowForm(true)}
+                    onClick={openNewTask}
                     className="text-sm font-semibold"
                     style={{ color: 'var(--primary)' }}
                   >
@@ -602,43 +716,109 @@ function Dashboard() {
                 {filteredTasks.map(task => (
                   <div
                     key={task._id}
-                    className="flex items-center gap-3 p-4 rounded-xl border"
+                    className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl border transition hover:shadow-sm"
                     style={{ borderColor: 'var(--border)' }}
                   >
-                    <button
-                      onClick={() => toggleTask(task._id)}
-                      aria-label="Toggle task completion"
-                    >
-                      {task.completed ? (
-                        <CheckCircle2 size={21} style={{ color: 'var(--primary)' }} />
-                      ) : (
-                        <Circle size={21} style={{ color: 'var(--muted)' }} />
-                      )}
-                    </button>
+                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                      <button
+                        onClick={() => toggleTask(task._id)}
+                        aria-label="Toggle task completion"
+                        className="mt-0.5 shrink-0"
+                      >
+                        {task.completed ? (
+                          <CheckCircle2
+                            size={21}
+                            style={{ color: 'var(--primary)' }}
+                          />
+                        ) : (
+                          <Circle
+                            size={21}
+                            style={{ color: 'var(--muted)' }}
+                          />
+                        )}
+                      </button>
 
-                    <span
-                      className={`flex-1 text-sm ${
-                        task.completed ? 'line-through opacity-50' : ''
-                      }`}
-                    >
-                      {task.title}
-                    </span>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={`text-sm font-semibold ${
+                            task.completed ? 'line-through opacity-50' : ''
+                          }`}
+                        >
+                          {task.title}
+                        </p>
 
-                    <span
-                      className={`text-xs px-2.5 py-1 rounded-full ${
-                        priorityStyle[task.priority] || priorityStyle.Medium
-                      }`}
-                    >
-                      {task.priority}
-                    </span>
+                        {task.description && (
+                          <p
+                            className="text-xs mt-1 leading-relaxed"
+                            style={{ color: 'var(--muted)' }}
+                          >
+                            {task.description}
+                          </p>
+                        )}
 
-                    <button
-                      onClick={() => deleteTask(task._id)}
-                      className="opacity-60 hover:opacity-100"
-                      aria-label="Delete task"
-                    >
-                      <X size={17} />
-                    </button>
+                        <div className="flex flex-wrap items-center gap-2 mt-2">
+                          <span
+                            className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full"
+                            style={{
+                              background: 'var(--sidebar)',
+                              color: 'var(--muted)',
+                            }}
+                          >
+                            <Tag size={11} />
+                            {task.category || 'Personal'}
+                          </span>
+
+                          {task.dueDate && (
+                            <span
+                              className="inline-flex items-center gap-1 text-xs"
+                              style={{
+                                color: isOverdue(task.dueDate, task.completed)
+                                  ? 'var(--terracotta)'
+                                  : 'var(--muted)',
+                              }}
+                            >
+                              <CalendarDays size={12} />
+
+                              {isOverdue(task.dueDate, task.completed)
+                                ? 'Overdue · '
+                                : 'Due · '}
+
+                              {formatDueDate(task.dueDate)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-2 pl-8 sm:pl-0">
+                      <span
+                        className={`text-xs px-2.5 py-1 rounded-full ${
+                          priorityStyle[task.priority] || priorityStyle.Medium
+                        }`}
+                      >
+                        {task.priority || 'Medium'}
+                      </span>
+
+                      <button
+                        onClick={() => openEditTask(task)}
+                        className="p-2 rounded-lg transition hover:opacity-70"
+                        style={{ color: 'var(--primary)' }}
+                        aria-label="Edit task"
+                        title="Edit task"
+                      >
+                        <Pencil size={16} />
+                      </button>
+
+                      <button
+                        onClick={() => deleteTask(task._id)}
+                        className="p-2 rounded-lg transition hover:opacity-70"
+                        style={{ color: 'var(--terracotta)' }}
+                        aria-label="Delete task"
+                        title="Delete task"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -698,6 +878,7 @@ function Dashboard() {
                 <span style={{ color: 'var(--muted)' }}>Completed</span>
                 <strong>{completed}</strong>
               </div>
+
               <div className="flex justify-between text-sm">
                 <span style={{ color: 'var(--muted)' }}>Remaining</span>
                 <strong>{pending}</strong>
@@ -716,20 +897,20 @@ function Dashboard() {
         </footer>
       </div>
 
-      {/* ADD TASK MODAL */}
+      {/* CREATE / EDIT TASK MODAL */}
       {showForm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
           style={{ background: 'rgba(20,30,22,0.45)' }}
           onMouseDown={event => {
             if (event.target === event.currentTarget) {
-              setShowForm(false)
+              resetForm()
             }
           }}
         >
           <form
-            onSubmit={addTask}
-            className="w-full max-w-md rounded-3xl p-6 shadow-2xl"
+            onSubmit={saveTask}
+            className="w-full max-w-lg rounded-3xl p-6 shadow-2xl my-auto"
             style={{
               background: 'var(--surface)',
               color: 'var(--text)',
@@ -737,27 +918,35 @@ function Dashboard() {
           >
             <div className="flex justify-between items-center mb-6">
               <div>
-                <h3 className="text-xl font-bold">Create a task</h3>
+                <h3 className="text-xl font-bold">
+                  {editingTask ? 'Edit task' : 'Create a task'}
+                </h3>
+
                 <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
-                  One step at a time.
+                  {editingTask
+                    ? 'Make changes to your task.'
+                    : 'One step at a time.'}
                 </p>
               </div>
 
               <button
                 type="button"
-                onClick={() => setShowForm(false)}
+                onClick={resetForm}
                 aria-label="Close form"
               >
                 <X size={20} />
               </button>
             </div>
 
+            {/* TITLE */}
             <label className="block text-sm font-semibold mb-2">
-              Task name
+              Task name *
             </label>
+
             <input
               autoFocus
               required
+              maxLength={120}
               value={taskTitle}
               onChange={event => setTaskTitle(event.target.value)}
               placeholder="What do you need to do?"
@@ -765,34 +954,133 @@ function Dashboard() {
               style={{ borderColor: 'var(--border)' }}
             />
 
+            {/* DESCRIPTION */}
             <label className="block text-sm font-semibold mb-2">
-              Priority
+              Description
             </label>
+
+            <textarea
+              value={description}
+              onChange={event => setDescription(event.target.value)}
+              placeholder="Add some details about this task..."
+              rows={3}
+              maxLength={1000}
+              className="w-full rounded-xl border p-3 text-sm outline-none mb-5 bg-transparent resize-none"
+              style={{ borderColor: 'var(--border)' }}
+            />
+
+            {/* CATEGORY */}
+            <label className="block text-sm font-semibold mb-2">
+              Category
+            </label>
+
             <select
-              value={priority}
-              onChange={event => setPriority(event.target.value)}
-              className="w-full rounded-xl border p-3 text-sm outline-none mb-6 bg-transparent"
+              value={category}
+              onChange={event => setCategory(event.target.value)}
+              className="w-full rounded-xl border p-3 text-sm outline-none mb-3 bg-transparent"
               style={{
                 borderColor: 'var(--border)',
                 color: 'var(--text)',
               }}
             >
-              <option>Low</option>
-              <option>Medium</option>
-              <option>High</option>
+              {categories.map(item => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+
+              <option value="Custom">Custom category</option>
             </select>
 
-            <button
-              type="submit"
-              disabled={savingTask}
-              className="w-full rounded-xl p-3 font-semibold text-sm disabled:opacity-60"
+            {category === 'Custom' && (
+              <input
+                required
+                value={customCategory}
+                onChange={event => setCustomCategory(event.target.value)}
+                placeholder="Enter your category..."
+                className="w-full rounded-xl border p-3 text-sm outline-none mb-5 bg-transparent"
+                style={{ borderColor: 'var(--border)' }}
+              />
+            )}
+
+            {/* PRIORITY */}
+            <label className="block text-sm font-semibold mb-2">
+              Priority
+            </label>
+
+            <select
+              value={priority}
+              onChange={event => setPriority(event.target.value)}
+              className="w-full rounded-xl border p-3 text-sm outline-none mb-5 bg-transparent"
               style={{
-                background: 'var(--primary)',
-                color: '#fff',
+                borderColor: 'var(--border)',
+                color: 'var(--text)',
               }}
             >
-              {savingTask ? 'Saving task...' : 'Create task'}
-            </button>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+
+            {/* DUE DATE */}
+            <label className="block text-sm font-semibold mb-2">
+              Due date
+            </label>
+
+            <input
+              type="date"
+              value={dueDate}
+              onChange={event => setDueDate(event.target.value)}
+              className="w-full rounded-xl border p-3 text-sm outline-none mb-6 bg-transparent"
+              style={{
+                borderColor: 'var(--border)',
+                color: 'var(--text)',
+              }}
+            />
+
+            {/* ERROR */}
+            {taskError && (
+              <div
+                className="mb-4 rounded-xl p-3 text-sm"
+                style={{
+                  background: 'var(--sidebar)',
+                  color: 'var(--terracotta)',
+                }}
+              >
+                {taskError}
+              </div>
+            )}
+
+            {/* BUTTONS */}
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="flex-1 rounded-xl p-3 font-semibold text-sm border"
+                style={{
+                  borderColor: 'var(--border)',
+                  color: 'var(--text)',
+                }}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                disabled={savingTask}
+                className="flex-1 rounded-xl p-3 font-semibold text-sm disabled:opacity-60"
+                style={{
+                  background: 'var(--primary)',
+                  color: '#fff',
+                }}
+              >
+                {savingTask
+                  ? 'Saving...'
+                  : editingTask
+                    ? 'Save changes'
+                    : 'Create task'}
+              </button>
+            </div>
           </form>
         </div>
       )}
