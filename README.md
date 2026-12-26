@@ -93,8 +93,6 @@ npm run dev
 
 **Anukriti Verma**
 
-Computer Science and Engineering student interested in software development, machine learning and building practical applications.
-
 ---
 
 *Built with care and curiosity.*
