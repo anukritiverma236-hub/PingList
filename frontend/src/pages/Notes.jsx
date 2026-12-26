@@ -178,61 +178,102 @@ function Notes() {
     })
 
   return (
-    <div className="min-h-screen px-5 py-8 md:px-10"
+    <div
+      className="min-h-screen px-5 py-8 md:px-10"
       style={{ background: 'var(--background)', color: 'var(--text)' }}
     >
       <div className="mx-auto max-w-7xl">
 
-        {/* Header */}
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        {/* Back navigation */}
+        <div className="mb-7 flex items-center justify-between">
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="flex items-center gap-3 text-sm font-medium transition hover:opacity-70"
+            style={{ color: 'var(--muted)' }}
+          >
+            <ArrowLeft size={19} />
+            Back to workspace
+          </button>
 
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="rounded-xl border p-3 transition hover:opacity-70"
-              style={{ borderColor: 'var(--border)' }}
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <StickyNote size={17} style={{ color: 'var(--primary)' }} />
+            PingList
+          </div>
+        </div>
+
+        {/* Hero banner */}
+        <div
+          className="relative mb-7 flex min-h-[235px] items-center justify-between overflow-hidden rounded-[30px] px-7 py-9 md:px-10 md:py-10"
+          style={{
+            background: 'rgba(183, 204, 219, 0.18)',
+          }}
+        >
+          {/* Decorative circle */}
+          <div
+            className="pointer-events-none absolute -right-12 -top-24 h-80 w-80 rounded-full"
+            style={{ background: 'rgba(183, 204, 219, 0.28)' }}
+          />
+
+          <div
+            className="pointer-events-none absolute right-28 top-12 h-44 w-44 rounded-full"
+            style={{ background: 'rgba(255, 255, 255, 0.16)' }}
+          />
+
+          <div className="relative z-10 max-w-2xl">
+            <div
+              className="mb-3 text-xs font-bold uppercase tracking-[0.2em]"
+              style={{ color: 'var(--primary)' }}
             >
-              <ArrowLeft size={19} />
-            </button>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <StickyNote size={21} style={{ color: 'var(--primary)' }} />
-                <span className="text-sm font-medium tracking-widest uppercase"
-                  style={{ color: 'var(--muted)' }}>
-                  Your little space
-                </span>
-              </div>
-
-              <h1 className="mt-1 text-4xl font-semibold"
-                style={{ fontFamily: 'Playfair Display, serif' }}>
-                Sticky Notes
-              </h1>
-
-              <p className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
-                Thoughts, reminders and little things to remember.
-              </p>
+              Your little space
             </div>
+
+            <h1
+              className="text-4xl font-semibold md:text-5xl"
+              style={{ fontFamily: 'Playfair Display, serif' }}
+            >
+              Sticky Notes.
+            </h1>
+
+            <p
+              className="mt-3 max-w-xl text-sm leading-7 md:text-base"
+              style={{ color: 'var(--muted)' }}
+            >
+              Thoughts, reminders and little things to remember.
+              Keep all your little ideas in one place.
+            </p>
+
+            <button
+              onClick={openNewNote}
+              className="mt-6 flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5"
+              style={{ background: 'var(--primary)' }}
+            >
+              <Plus size={18} />
+              New note
+            </button>
           </div>
 
-          <button
-            onClick={openNewNote}
-            className="flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5"
-            style={{ background: 'var(--primary)' }}
+          {/* Hero icon */}
+          <div className="relative z-10 mr-3 hidden h-36 w-36 shrink-0 items-center justify-center rounded-full md:flex"
+            style={{ background: 'rgba(226, 236, 243, 0.9)' }}
           >
-            <Plus size={18} />
-            New note
-          </button>
+            <StickyNote
+              size={58}
+              strokeWidth={1.5}
+              style={{ color: 'var(--primary)' }}
+            />
+          </div>
         </div>
 
         {/* Search and count */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
 
-          <div className="flex w-full max-w-md items-center gap-3 rounded-2xl border px-4 py-3"
+          <div
+            className="flex w-full max-w-md items-center gap-3 rounded-2xl border px-4 py-3"
             style={{
               background: 'var(--surface)',
               borderColor: 'var(--border)',
-            }}>
+            }}
+          >
             <Search size={18} style={{ color: 'var(--muted)' }} />
 
             <input
@@ -260,13 +301,20 @@ function Notes() {
             Loading your notes...
           </div>
         ) : filteredNotes.length === 0 ? (
-          <div className="rounded-3xl border border-dashed py-24 text-center"
-            style={{ borderColor: 'var(--border)' }}>
-            <StickyNote size={38} className="mx-auto mb-4"
-              style={{ color: 'var(--primary)' }} />
+          <div
+            className="rounded-3xl border border-dashed py-24 text-center"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <StickyNote
+              size={38}
+              className="mx-auto mb-4"
+              style={{ color: 'var(--primary)' }}
+            />
 
-            <h2 className="text-xl font-semibold"
-              style={{ fontFamily: 'Playfair Display, serif' }}>
+            <h2
+              className="text-xl font-semibold"
+              style={{ fontFamily: 'Playfair Display, serif' }}
+            >
               {search ? 'No matching notes' : 'A fresh little space'}
             </h2>
 
@@ -303,7 +351,8 @@ function Notes() {
               >
 
                 {/* Decorative glass highlight */}
-                <div className="pointer-events-none absolute inset-0 rounded-3xl"
+                <div
+                  className="pointer-events-none absolute inset-0 rounded-3xl"
                   style={{
                     background: 'linear-gradient(135deg, rgba(255,255,255,0.22), transparent 55%)',
                   }}
@@ -347,20 +396,26 @@ function Notes() {
                 </div>
 
                 <div className="relative z-10 mt-5 flex-1">
-                  <h2 className="break-words text-xl font-semibold"
-                    style={{ fontFamily: 'Playfair Display, serif' }}>
+                  <h2
+                    className="break-words text-xl font-semibold"
+                    style={{ fontFamily: 'Playfair Display, serif' }}
+                  >
                     {note.title || 'Untitled note'}
                   </h2>
 
-                  <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7"
-                    style={{ color: 'var(--text)' }}>
+                  <p
+                    className="mt-3 whitespace-pre-wrap break-words text-sm leading-7"
+                    style={{ color: 'var(--text)' }}
+                  >
                     {note.content}
                   </p>
                 </div>
 
                 {note.isPinned && (
-                  <div className="relative z-10 mt-4 flex items-center gap-1 text-xs font-medium"
-                    style={{ color: 'var(--primary)' }}>
+                  <div
+                    className="relative z-10 mt-4 flex items-center gap-1 text-xs font-medium"
+                    style={{ color: 'var(--primary)' }}
+                  >
                     <Pin size={12} />
                     Pinned
                   </div>
@@ -397,14 +452,19 @@ function Notes() {
                   Your little space
                 </p>
 
-                <h2 className="mt-1 text-2xl font-semibold"
-                  style={{ fontFamily: 'Playfair Display, serif' }}>
+                <h2
+                  className="mt-1 text-2xl font-semibold"
+                  style={{ fontFamily: 'Playfair Display, serif' }}
+                >
                   {editingNote ? 'Edit your note' : 'Create a note'}
                 </h2>
               </div>
 
-              <button type="button" onClick={closeEditor}
-                className="rounded-xl p-2 hover:bg-black/5">
+              <button
+                type="button"
+                onClick={closeEditor}
+                className="rounded-xl p-2 hover:bg-black/5"
+              >
                 <X size={20} />
               </button>
             </div>
@@ -493,8 +553,8 @@ function Notes() {
           </form>
         </div>
       )}
-
     </div>
   )
 }
+
 export default Notes
