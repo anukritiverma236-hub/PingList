@@ -1,5 +1,5 @@
 
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   Sparkles,
   Home,
@@ -11,18 +11,30 @@ import {
   Brain,
   BarChart3,
   BookHeart,
+  Settings,
 } from 'lucide-react'
 
 function Sidebar() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const isCalendar = location.pathname === '/dashboard' &&
+  const isCalendar =
+    location.pathname === '/dashboard' &&
     location.search.includes('view=calendar')
 
   const links = [
-    { label: 'Home', icon: Home, path: '/dashboard', active: location.pathname === '/dashboard' && !isCalendar },
-    { label: 'Calendar', icon: Calendar, path: '/dashboard?view=calendar', active: isCalendar },
+    {
+      label: 'Home',
+      icon: Home,
+      path: '/dashboard',
+      active: location.pathname === '/dashboard' && !isCalendar,
+    },
+    {
+      label: 'Calendar',
+      icon: Calendar,
+      path: '/dashboard?view=calendar',
+      active: isCalendar,
+    },
     { label: 'Notes', icon: StickyNote, path: '/notes' },
     { label: 'Checklist', icon: ListChecks, path: '/checklist' },
     { label: 'Routines', icon: Repeat, path: '/routines' },
@@ -41,6 +53,7 @@ function Sidebar() {
           borderColor: 'var(--border)',
         }}
       >
+        {/* LOGO */}
         <div className="mb-7">
           <div className="flex items-center gap-1">
             <span
@@ -49,7 +62,10 @@ function Sidebar() {
             >
               PingList
             </span>
-            <Sparkles size={15} style={{ color: 'var(--blue-dark)' }} />
+            <Sparkles
+              size={15}
+              style={{ color: 'var(--blue-dark)' }}
+            />
           </div>
 
           <p
@@ -60,6 +76,7 @@ function Sidebar() {
           </p>
         </div>
 
+        {/* WORKSPACE NAVIGATION */}
         <p
           className="text-[10px] uppercase tracking-[0.16em] font-bold mb-3"
           style={{ color: 'var(--muted)' }}
@@ -80,8 +97,12 @@ function Sidebar() {
                 onClick={() => navigate(item.path)}
                 className="w-full min-h-[44px] flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-left transition"
                 style={{
-                  background: active ? 'var(--blue-light)' : 'transparent',
-                  color: active ? 'var(--primary)' : 'var(--muted)',
+                  background: active
+                    ? 'var(--blue-light)'
+                    : 'transparent',
+                  color: active
+                    ? 'var(--primary)'
+                    : 'var(--muted)',
                 }}
               >
                 <Icon size={18} className="shrink-0" />
@@ -91,13 +112,39 @@ function Sidebar() {
           })}
         </nav>
 
+        {/* SETTINGS */}
         <div
           className="border-t my-5"
           style={{ borderColor: 'var(--border)' }}
         />
 
+        <p
+          className="text-[10px] uppercase tracking-[0.16em] font-bold mb-3"
+          style={{ color: 'var(--muted)' }}
+        >
+          Preferences
+        </p>
+
+        <button
+          type="button"
+          onClick={() => navigate('/settings')}
+          className="w-full min-h-[44px] flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-left transition"
+          style={{
+            background: location.pathname === '/settings'
+              ? 'var(--blue-light)'
+              : 'transparent',
+            color: location.pathname === '/settings'
+              ? 'var(--primary)'
+              : 'var(--muted)',
+          }}
+        >
+          <Settings size={18} className="shrink-0" />
+          <span>Settings</span>
+        </button>
+
+        {/* REMINDER */}
         <div
-          className="rounded-xl p-3"
+          className="rounded-xl p-3 mt-5"
           style={{ background: 'var(--sidebar)' }}
         >
           <p className="text-xs font-semibold mb-1">

@@ -14,6 +14,10 @@ const habitRoutes = require('./routes/habitRoutes')
 const focusRoutes = require('./routes/focusRoutes')
 const insightsRoutes = require('./routes/insightsRoutes')
 const journalRoutes = require('./routes/journalRoutes')
+const notificationRoutes = require('./routes/notificationRoutes')
+const {
+  startTaskReminderScheduler,
+} = require('./services/taskReminderScheduler')
 const app = express()
 
 // Middleware
@@ -36,16 +40,20 @@ app.use('/api/habits', habitRoutes)
 app.use('/api/focus', focusRoutes)
 app.use('/api/insights', insightsRoutes)
 app.use('/api/journal', journalRoutes)
+app.use('/api/notifications', notificationRoutes)
 // Start server
 const PORT = process.env.PORT || 5000
 
 const startServer = async () => {
   try {
     await connectDB()
-
+    startTaskReminderScheduler()
     app.listen(PORT, () => {
       console.log(`PingList server is running on port ${PORT}`)
     })
+
+    // Start the task reminder scheduler
+    startTaskReminderScheduler()
   } catch (error) {
     console.error('Failed to start PingList server:', error.message)
     process.exit(1)

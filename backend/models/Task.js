@@ -3,7 +3,6 @@ const mongoose = require('mongoose')
 
 const taskSchema = new mongoose.Schema(
   {
-    // The user who owns this task
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -43,14 +42,30 @@ const taskSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    // Reminder tracking
+    reminder24SentAt: {
+      type: Date,
+      default: null,
+    },
+
+    reminder1hSentAt: {
+      type: Date,
+      default: null,
+    },
+
+    overdueLastSentAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
   }
 )
 
-// Keep each user's tasks easy to retrieve
 taskSchema.index({ user: 1, createdAt: -1 })
+taskSchema.index({ completed: 1, dueDate: 1 })
 
 const Task = mongoose.model('Task', taskSchema)
 

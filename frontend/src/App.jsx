@@ -13,6 +13,7 @@ import HabitTracker from './pages/HabitTracker'
 import FocusMode from './pages/FocusMode'
 import ProductivityInsights from './pages/ProductivityInsights'
 import DailyJournal from './pages/DailyJournal'
+import Settings from './pages/Settings'
 
 // Authentication pages
 import Login from './pages/Login'
@@ -25,7 +26,6 @@ import ChangePassword from './pages/ChangePassword'
 import { useAuth } from './context/AuthContext'
 import WorkspaceLayout from './components/WorkspaceLayout'
 
-
 // Protect pages that require login
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth()
@@ -35,7 +35,6 @@ function ProtectedRoute({ children }) {
     : <Navigate to="/login" replace />
 }
 
-
 // Redirect logged-in users away from authentication pages
 function PublicRoute({ children }) {
   const { isAuthenticated } = useAuth()
@@ -44,7 +43,6 @@ function PublicRoute({ children }) {
     ? <Navigate to="/dashboard" replace />
     : children
 }
-
 
 // Shared workspace layout
 function WorkspaceRoute({ children }) {
@@ -56,7 +54,6 @@ function WorkspaceRoute({ children }) {
     </ProtectedRoute>
   )
 }
-
 
 function App() {
   const { isAuthenticated } = useAuth()
@@ -189,6 +186,15 @@ function App() {
         element={
           <WorkspaceRoute>
             <DailyJournal />
+          </WorkspaceRoute>
+        }
+      />
+
+      <Route
+        path="/settings"
+        element={
+          <WorkspaceRoute>
+            <Settings />
           </WorkspaceRoute>
         }
       />

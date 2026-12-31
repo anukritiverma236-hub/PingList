@@ -5,10 +5,9 @@ const protect = require('../middleware/authMiddleware')
 
 const router = express.Router()
 
-// All task routes require login
 router.use(protect)
 
-// GET ALL TASKS BELONGING TO THE LOGGED-IN USER
+// GET ALL TASKS
 router.get('/', async (req, res) => {
   try {
     const tasks = await Task.find({
@@ -17,13 +16,15 @@ router.get('/', async (req, res) => {
 
     res.status(200).json(tasks)
   } catch (error) {
+    console.error('Get tasks error:', error.message)
+
     res.status(500).json({
       message: 'Unable to retrieve tasks.',
     })
   }
 })
 
-// CREATE A NEW TASK
+// CREATE TASK
 router.post('/', async (req, res) => {
   try {
     const {
@@ -51,13 +52,15 @@ router.post('/', async (req, res) => {
 
     res.status(201).json(task)
   } catch (error) {
+    console.error('Create task error:', error.message)
+
     res.status(500).json({
       message: 'Unable to create task.',
     })
   }
 })
 
-// UPDATE A TASK
+// UPDATE TASK
 router.put('/:id', async (req, res) => {
   try {
     const task = await Task.findOne({
@@ -80,23 +83,42 @@ router.put('/:id', async (req, res) => {
       'completed',
     ]
 
+    const deadlineChanged =
+      req.body.dueDate !== undefined &&
+      new Date(req.body.dueDate).getTime() !==
+        (task.dueDate ? new Date(task.dueDate).getTime() : null)
+
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {
         task[field] = req.body[field]
       }
     })
 
+    // Reset reminders when the deadline changes
+    if (deadlineChanged) {
+      task.reminder24SentAt = null
+      task.reminder1hSentAt = null
+      task.overdueLastSentAt = null
+    }
+
+    // Stop overdue tracking when task is completed
+    if (req.body.completed === true) {
+      task.overdueLastSentAt = null
+    }
+
     await task.save()
 
     res.status(200).json(task)
   } catch (error) {
+    console.error('Update task error:', error.message)
+
     res.status(500).json({
       message: 'Unable to update task.',
     })
   }
 })
 
-// DELETE A TASK
+// DELETE TASK
 router.delete('/:id', async (req, res) => {
   try {
     const task = await Task.findOneAndDelete({
@@ -114,6 +136,8 @@ router.delete('/:id', async (req, res) => {
       message: 'Task deleted successfully.',
     })
   } catch (error) {
+    console.error('Delete task error:', error.message)
+
     res.status(500).json({
       message: 'Unable to delete task.',
     })
